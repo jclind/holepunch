@@ -399,6 +399,73 @@ textarea {
   cursor: pointer;
 }
 
+.small {
+  font-size: 0.8rem;
+}
+
+.contact-panel {
+  background: var(--surface);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.contact-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.contact-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.contact-panel .auth-name {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.methods {
+  list-style: none;
+  margin: 0.75rem 0 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.method-btn {
+  display: block;
+  padding: 0.7rem 0.85rem;
+  background: var(--bg);
+  border: 1px solid var(--surface-2);
+  border-radius: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.method-btn:hover {
+  border-color: var(--primary);
+}
+
+.copy-btn {
+  margin-top: 0.5rem;
+  width: 100%;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-hint {
+  margin: 0.4rem 0 0;
+  text-align: center;
+}
+
 .error-block {
   display: flex;
   flex-direction: column;

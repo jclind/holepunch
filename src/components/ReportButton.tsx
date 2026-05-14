@@ -1,17 +1,29 @@
 import { useState } from 'react';
 import { createReport } from '../hooks/useReports';
 import { fallbackAddress, getCurrentLocation, reverseGeocode } from '../lib/geo';
-import type { ReportAddress, ReportCoords, Severity } from '../types';
+import { classificationLabel, classifyRoad } from '../lib/roadclass';
+import type { ReportAddress, ReportCoords, RoadClass, Severity } from '../types';
 import { LocationHelp } from './LocationHelp';
 import { SeverityPicker } from './SeverityPicker';
 
 const LOCATION_ERROR_CODES = new Set([1, 2, 3]);
 
+function roadClassHint(rc: RoadClass | null): string | null {
+  if (!rc) return null;
+  const label = classificationLabel(rc.classification);
+  return rc.ref ? `${label} · ${rc.ref}` : label;
+}
+
 type Phase =
   | { kind: 'idle' }
   | { kind: 'locating' }
   | { kind: 'geocoding'; coords: ReportCoords }
-  | { kind: 'confirming'; coords: ReportCoords; address: ReportAddress }
+  | {
+      kind: 'confirming';
+      coords: ReportCoords;
+      address: ReportAddress;
+      roadClass: RoadClass | null;
+    }
   | { kind: 'saving' }
   | { kind: 'done' }
   | { kind: 'error'; message: string; isLocation: boolean };
@@ -27,13 +39,17 @@ export function ReportButton({ uid }: { uid: string }) {
     try {
       const coords = await getCurrentLocation();
       setPhase({ kind: 'geocoding', coords });
-      let address: ReportAddress;
-      try {
-        address = await reverseGeocode(coords.lat, coords.lng);
-      } catch {
-        address = fallbackAddress(coords.lat, coords.lng);
-      }
-      setPhase({ kind: 'confirming', coords, address });
+      const [addressResult, roadResult] = await Promise.allSettled([
+        reverseGeocode(coords.lat, coords.lng),
+        classifyRoad(coords.lat, coords.lng),
+      ]);
+      const address: ReportAddress =
+        addressResult.status === 'fulfilled'
+          ? addressResult.value
+          : fallbackAddress(coords.lat, coords.lng);
+      const roadClass: RoadClass | null =
+        roadResult.status === 'fulfilled' ? roadResult.value : null;
+      setPhase({ kind: 'confirming', coords, address, roadClass });
     } catch (e) {
       const code = (e as { code?: number }).code;
       setPhase({
@@ -51,6 +67,7 @@ export function ReportButton({ uid }: { uid: string }) {
       await createReport(uid, {
         coords: phase.coords,
         address: phase.address,
+        roadClass: phase.roadClass ?? undefined,
         severity,
         note: note.trim() || undefined,
         status: 'open',
@@ -130,6 +147,7 @@ export function ReportButton({ uid }: { uid: string }) {
   }
 
   // confirming
+  const roadHint = roadClassHint(phase.roadClass);
   return (
     <div className="confirm-panel">
       <h2>Confirm report</h2>
@@ -138,6 +156,7 @@ export function ReportButton({ uid }: { uid: string }) {
         {phase.coords.lat.toFixed(6)}, {phase.coords.lng.toFixed(6)}{' '}
         <span className="muted">±{Math.round(phase.coords.accuracy)} m</span>
       </p>
+      {roadHint && <p className="muted small">{roadHint}</p>}
 
       <label className="field-label">Severity</label>
       <SeverityPicker value={severity} onChange={setSeverity} />

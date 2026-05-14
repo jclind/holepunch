@@ -6,6 +6,7 @@ import { markSubmitted, removeReport, setPhotoPath } from '../hooks/useReports';
 import { googleMapsLink, severityLabel } from '../lib/format';
 import { EmailSubmitter } from '../submitters/EmailSubmitter';
 import type { Report } from '../types';
+import { ContactPanel } from './ContactPanel';
 
 export function ReportDetail({
   uid,
@@ -129,6 +130,8 @@ export function ReportDetail({
           </div>
         )}
       </dl>
+
+      <ContactPanel report={report} />
 
       <section className="photo">
         {photoUrl ? (
