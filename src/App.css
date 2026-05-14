@@ -62,6 +62,29 @@ body,
   padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
 
+.app-footer {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.app-footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.app-footer a:hover {
+  color: var(--text);
+}
+
 .screen.center {
   display: flex;
   align-items: center;

@@ -62,6 +62,16 @@ export default function App() {
           />
         </Routes>
       </main>
+      <footer className="app-footer">
+        <span>Holepunch · personal pothole reporter</span>
+        <a
+          href="https://github.com/jclind/holepunch/issues"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Report an issue ↗
+        </a>
+      </footer>
     </BrowserRouter>
   );
 }
