@@ -44,3 +44,29 @@ export function shortAddress(report: Report): string {
   if (parts.length) return parts.join(', ');
   return a.displayName;
 }
+
+export function citySubtitle(report: Report): string | null {
+  const a = report.address;
+  const cityState = [a.city, a.state].filter(Boolean).join(', ');
+  if (cityState && a.postcode) return `${cityState} ${a.postcode}`;
+  return cityState || a.postcode || null;
+}
+
+export function relativeTime(d: Date | null | undefined): string {
+  if (!d) return 'just now';
+  const ms = Date.now() - d.getTime();
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  const days = Math.floor(h / 24);
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days} days ago`;
+  if (days < 14) return 'last week';
+  if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months} month${months === 1 ? '' : 's'} ago`;
+  const years = Math.floor(days / 365);
+  return `${years} year${years === 1 ? '' : 's'} ago`;
+}
